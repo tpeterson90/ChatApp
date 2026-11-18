@@ -9,7 +9,7 @@
     android:overScrollMode="never"
     android:padding="24dp"
     android:scrollbars="none"
-    tools:context=".activites.SignInActivity">
+    tools:context=".activities.SignInActivity">
 
 
     <LinearLayout

@@ -1,4 +1,4 @@
-package com.example.chat1104.activites;
+package com.example.chat1104.activities;
 
 import android.content.Intent;
 import android.os.Bundle;
@@ -16,8 +16,6 @@ import com.example.chat1104.utilities.Constants;
 import com.example.chat1104.utilities.preferenceManager;
 import com.google.firebase.firestore.DocumentSnapshot;
 import com.google.firebase.firestore.FirebaseFirestore;
-
-import java.util.HashMap;
 
 
 public class SignInActivity extends AppCompatActivity {
