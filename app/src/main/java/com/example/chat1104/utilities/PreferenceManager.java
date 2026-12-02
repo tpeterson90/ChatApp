@@ -3,12 +3,12 @@ package com.example.chat1104.utilities;
 import android.content.Context;
 import android.content.SharedPreferences;
 
-public class preferenceManager {
+public class PreferenceManager {
 
     private final SharedPreferences sharedPreferences;
 
-    public preferenceManager(Context context) {
-        sharedPreferences = context.getSharedPreferences(Constants.KEY_PREFERENCE_NAME, Context.MODE_PRIVATE);
+    public PreferenceManager(Context context) {
+        sharedPreferences = context.getSharedPreferences(Constraints.KEY_PREFERENCE_NAME, Context.MODE_PRIVATE);
 
     }
     public void putBoolean(String key, Boolean value){

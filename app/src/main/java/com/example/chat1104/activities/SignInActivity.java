@@ -12,8 +12,8 @@ import androidx.appcompat.app.AppCompatActivity;
 
 
 import com.example.chat1104.databinding.ActivitySignInBinding;
-import com.example.chat1104.utilities.Constants;
-import com.example.chat1104.utilities.preferenceManager;
+import com.example.chat1104.utilities.Constraints;
+import com.example.chat1104.utilities.PreferenceManager;
 import com.google.firebase.firestore.DocumentSnapshot;
 import com.google.firebase.firestore.FirebaseFirestore;
 
@@ -21,7 +21,7 @@ import com.google.firebase.firestore.FirebaseFirestore;
 public class SignInActivity extends AppCompatActivity {
 
     private ActivitySignInBinding binding;
-    private preferenceManager preferenceManager;
+    private PreferenceManager preferenceManager;
 
 
     @Override
@@ -30,7 +30,7 @@ public class SignInActivity extends AppCompatActivity {
 
         binding = ActivitySignInBinding.inflate(getLayoutInflater());
         setContentView(binding.getRoot());
-        preferenceManager = new preferenceManager(getApplicationContext());
+        preferenceManager = new PreferenceManager(getApplicationContext());
         setListeners();
     }
 
@@ -66,20 +66,20 @@ public class SignInActivity extends AppCompatActivity {
     private void signIn() {
         loading(true);
         FirebaseFirestore database = FirebaseFirestore.getInstance();
-        database.collection(Constants.KEY_COLLECTION_USERS)
-                .whereEqualTo(Constants.KEY_EMAIL, binding.inputEmail.getText().toString())
-                .whereEqualTo(Constants.KEY_PASSWORD, binding.inputPassword.getText().toString())
+        database.collection(Constraints.KEY_COLLECTION_USERS)
+                .whereEqualTo(Constraints.KEY_EMAIL, binding.inputEmail.getText().toString())
+                .whereEqualTo(Constraints.KEY_PASSWORD, binding.inputPassword.getText().toString())
                 .get()
                 .addOnCompleteListener(task -> {
                     if (task.isSuccessful() && task.getResult() != null
                             && task.getResult().getDocuments().size() > 0) {
                         DocumentSnapshot documentSnapshot = task.getResult().getDocuments().get(0);
 
-                        preferenceManager.putBoolean(Constants.KEY_IS_SIGNED_IN, true);
-                        preferenceManager.putString(Constants.KEY_USER_ID, documentSnapshot.getId());
-                        preferenceManager.putString(Constants.KEY_FIRST_NAME, documentSnapshot.getString(Constants.KEY_FIRST_NAME));
-                        preferenceManager.putString(Constants.KEY_LAST_NAME, documentSnapshot.getString(Constants.KEY_LAST_NAME));
-                        preferenceManager.putString(Constants.KEY_IMAGE, documentSnapshot.getString(Constants.KEY_IMAGE));
+                        preferenceManager.putBoolean(Constraints.KEY_IS_SIGNED_IN, true);
+                        preferenceManager.putString(Constraints.KEY_USER_ID, documentSnapshot.getId());
+                        preferenceManager.putString(Constraints.KEY_FIRST_NAME, documentSnapshot.getString(Constraints.KEY_FIRST_NAME));
+                        preferenceManager.putString(Constraints.KEY_LAST_NAME, documentSnapshot.getString(Constraints.KEY_LAST_NAME));
+                        preferenceManager.putString(Constraints.KEY_IMAGE, documentSnapshot.getString(Constraints.KEY_IMAGE));
 
                         Intent intent = new Intent(getApplicationContext(), MainActivity.class);
                         intent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_CLEAR_TASK);

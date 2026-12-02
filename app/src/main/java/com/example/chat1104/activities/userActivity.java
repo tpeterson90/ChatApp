@@ -1,14 +1,24 @@
 package com.example.chat1104.activities;
 
+import android.content.Intent;
 import android.os.Bundle;
-import android.preference.PreferenceManager;
 import android.view.View;
-import android.widget.Toast;
 
 import androidx.appcompat.app.AppCompatActivity;
-import com.example.chat1104.databinding.ActivityUserBinding;
 
-public class userActivity extends AppCompatActivity {
+import com.example.chat1104.adapters.UserAdapter;
+import com.example.chat1104.databinding.ActivityUserBinding;
+import com.example.chat1104.listeners.UserListener;
+import com.example.chat1104.models.User;
+import com.example.chat1104.utilities.Constraints;
+import com.example.chat1104.utilities.PreferenceManager;
+import com.google.firebase.firestore.FirebaseFirestore;
+import com.google.firebase.firestore.QueryDocumentSnapshot;
+
+import java.util.ArrayList;
+import java.util.List;
+
+public class userActivity extends AppCompatActivity implements UserListener {
 
     private ActivityUserBinding binding;
     private PreferenceManager preferenceManager;
@@ -17,8 +27,10 @@ public class userActivity extends AppCompatActivity {
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
         binding = ActivityUserBinding.inflate(getLayoutInflater());
+        preferenceManager = new PreferenceManager(getApplicationContext());
         setContentView(binding.getRoot());
         setListeners();
+        getUsers();
 
     }
 
@@ -27,10 +39,41 @@ public class userActivity extends AppCompatActivity {
     }
 
     private void getUsers(){
-
+        loading(true);
+        FirebaseFirestore database = FirebaseFirestore.getInstance();
+        database.collection(Constraints.KEY_COLLECTION_USERS).get()
+                .addOnCompleteListener(task -> {
+                    loading(false);
+                    String currentUserId = preferenceManager.getString(Constraints.KEY_USER_ID);
+                    if(task.isSuccessful() && task.getResult()!=null){
+                        List<User> users = new ArrayList<>();
+                        for (QueryDocumentSnapshot queryDocumentSnapshot : task.getResult()){
+                            if(currentUserId.equals(queryDocumentSnapshot.getId())){
+                                continue;
+                            }
+                            User user = new User();
+                            user.name = queryDocumentSnapshot.getString(Constraints.KEY_FIRST_NAME);
+                            user.email = queryDocumentSnapshot.getString(Constraints.KEY_EMAIL);
+                            user.image = queryDocumentSnapshot.getString(Constraints.KEY_IMAGE);
+                            user.token = queryDocumentSnapshot.getString(Constraints.KEY_FCM_TOKEN);
+                            user.id = queryDocumentSnapshot.getId();
+                            users.add(user);
+                        }
+                        if(users.size()>0) {
+                            UserAdapter userAdapter = new UserAdapter(users, this);
+                            binding.usersRecylcerView.setAdapter(userAdapter);
+                            binding.usersRecylcerView.setVisibility(View.VISIBLE);
+                        }else{
+                            showErrorMessage("No user available");
+                        }
+                    }else{
+                        showErrorMessage("No user available");
+                    }
+                });
     }
-    private void showToast(String message){
-        Toast.makeText(getApplicationContext(),message,Toast.LENGTH_SHORT).show();
+    private void showErrorMessage(String message){
+        binding.textErrorMessage.setText(message);
+        binding.textErrorMessage.setVisibility(View.VISIBLE);
     }
 
     private void loading(Boolean isLoading){
@@ -39,5 +82,13 @@ public class userActivity extends AppCompatActivity {
         }else{
             binding.progressBar.setVisibility(View.INVISIBLE);
         }
+    }
+
+    @Override
+    public void onUserClicked(User user) {
+        Intent intent = new Intent(getApplicationContext(), ChatActivity.class);
+        intent.putExtra(Constraints.KEY_USER, user);
+        startActivity(intent);
+        finish();
     }
 }

@@ -16,8 +16,8 @@ import androidx.activity.result.contract.ActivityResultContracts;
 import androidx.appcompat.app.AppCompatActivity;
 
 import com.example.chat1104.databinding.ActivitySignUpBinding;
-import com.example.chat1104.utilities.Constants;
-import com.example.chat1104.utilities.preferenceManager;
+import com.example.chat1104.utilities.Constraints;
+import com.example.chat1104.utilities.PreferenceManager;
 import com.google.firebase.firestore.FirebaseFirestore;
 
 import java.io.ByteArrayOutputStream;
@@ -29,7 +29,7 @@ import java.util.HashMap;
 public class SignUpActivity extends AppCompatActivity {
 
     private ActivitySignUpBinding binding;
-    private preferenceManager preferenceManager;
+    private PreferenceManager preferenceManager;
 
     private String encodedImage;
 
@@ -39,7 +39,7 @@ public class SignUpActivity extends AppCompatActivity {
 
         binding = ActivitySignUpBinding.inflate(getLayoutInflater());
         setContentView(binding.getRoot());
-        preferenceManager = new preferenceManager(getApplicationContext());
+        preferenceManager = new PreferenceManager(getApplicationContext());
         setListeners();
     }
 
@@ -69,21 +69,21 @@ public class SignUpActivity extends AppCompatActivity {
         //Post to firebase
         FirebaseFirestore database = FirebaseFirestore.getInstance();
         HashMap<String, Object> user = new HashMap<>();
-        user.put(Constants.KEY_FIRST_NAME, binding.inputFirstName.getText().toString());
-        user.put(Constants.KEY_LAST_NAME, binding.inputLastName.getText().toString());
-        user.put(Constants.KEY_EMAIL, binding.inputEmail.getText().toString());
-        user.put(Constants.KEY_PASSWORD, binding.inputPassword.getText().toString());
+        user.put(Constraints.KEY_FIRST_NAME, binding.inputFirstName.getText().toString());
+        user.put(Constraints.KEY_LAST_NAME, binding.inputLastName.getText().toString());
+        user.put(Constraints.KEY_EMAIL, binding.inputEmail.getText().toString());
+        user.put(Constraints.KEY_PASSWORD, binding.inputPassword.getText().toString());
 
-        user.put(Constants.KEY_IMAGE, encodedImage);
+        user.put(Constraints.KEY_IMAGE, encodedImage);
 
-        database.collection(Constants.KEY_COLLECTION_USERS)
+        database.collection(Constraints.KEY_COLLECTION_USERS)
                 .add(user)
                 .addOnSuccessListener(documentReference -> {
                     loading(false);
 
-                    preferenceManager.putBoolean(Constants.KEY_IS_SIGNED_IN, true);
-                    preferenceManager.putString(Constants.KEY_FIRST_NAME, binding.inputFirstName.getText().toString());
-                    preferenceManager.putString(Constants.KEY_IMAGE, encodedImage);
+                    preferenceManager.putBoolean(Constraints.KEY_IS_SIGNED_IN, true);
+                    preferenceManager.putString(Constraints.KEY_FIRST_NAME, binding.inputFirstName.getText().toString());
+                    preferenceManager.putString(Constraints.KEY_IMAGE, encodedImage);
 
                     Intent intent = new Intent(getApplicationContext(), MainActivity.class);
                     intent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_CLEAR_TASK);
