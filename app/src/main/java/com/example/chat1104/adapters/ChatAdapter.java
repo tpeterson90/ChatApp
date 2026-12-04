@@ -11,7 +11,9 @@ import com.example.chat1104.databinding.ItemContainerSentMessageBinding;
 import com.example.chat1104.models.ChatMessage;
 
 import java.util.List;
-
+/**
+ * Adapter that displays sent and received messages in the chat.
+ */
 public class ChatAdapter extends RecyclerView.Adapter<RecyclerView.ViewHolder>{
     private Bitmap receiverProfileImage;
     private final List<ChatMessage> chatMessages;
@@ -19,12 +21,24 @@ public class ChatAdapter extends RecyclerView.Adapter<RecyclerView.ViewHolder>{
     public static final int VIEW_TYPE_SENT = 1;
     public static final int VIEW_TYPE_RECEIVED = 2;
 
+    /**
+     * Sets up the adapter with messages, receiver image, and sender ID.
+     * @param chatMessages list of chat messages
+     * @param receiverProfileImage receiver's profile image
+     * @param sendId current user's ID
+     */
     public ChatAdapter(List<ChatMessage> chatMessages,Bitmap receiverProfileImage, String sendId){
         this.receiverProfileImage = receiverProfileImage;
         this.chatMessages = chatMessages;
         this.sendId = sendId;
     }
 
+    /**
+     * Creates correct message layout based on message type.
+     * @param parent parent view group
+     * @param viewType type of message
+     * @return the appropriate message ViewHolder
+     */
     @NonNull
     @Override
     public RecyclerView.ViewHolder onCreateViewHolder(@NonNull ViewGroup parent, int viewType) {

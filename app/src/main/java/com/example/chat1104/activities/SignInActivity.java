@@ -17,13 +17,18 @@ import com.example.chat1104.utilities.PreferenceManager;
 import com.google.firebase.firestore.DocumentSnapshot;
 import com.google.firebase.firestore.FirebaseFirestore;
 
-
+/**
+ * Activity that allows users to sign in to their account.
+ */
 public class SignInActivity extends AppCompatActivity {
 
     private ActivitySignInBinding binding;
     private PreferenceManager preferenceManager;
 
-
+    /**
+     * Sets up the activity and initializes the listeners.
+     * @param savedInstanceState saved activity
+     */
     @Override
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
@@ -33,7 +38,9 @@ public class SignInActivity extends AppCompatActivity {
         preferenceManager = new PreferenceManager(getApplicationContext());
         setListeners();
     }
-
+    /**
+     * Sets up the buttons for creating an account and signing in.
+     */
     private void setListeners() {
         binding.textCreateNewAccount.setOnClickListener(v ->
                 startActivity(new Intent(getApplicationContext(), SignUpActivity.class)));
@@ -43,11 +50,17 @@ public class SignInActivity extends AppCompatActivity {
             }
         });
     }
-
+    /**
+     * Displays a short message to the user
+     * @param message message to display
+     */
     private void showToast(String message) {
         Toast.makeText(getApplicationContext(), message, Toast.LENGTH_SHORT).show();
     }
-
+    /**
+     * Checks if email and password fields are filled out correctly.
+     * @return true if the information is valid, false otherwise
+     */
     private boolean isValidSignInDetails() {
         if (binding.inputEmail.getText().toString().trim().isEmpty()) {
             showToast("Enter email");
@@ -62,7 +75,10 @@ public class SignInActivity extends AppCompatActivity {
             return true;
         }
     }
-
+    /**
+     * Checks the user's email and password in Firestore.
+     * If successful, saves the user information and opens MainActivity.
+     */
     private void signIn() {
         loading(true);
         FirebaseFirestore database = FirebaseFirestore.getInstance();
@@ -92,6 +108,10 @@ public class SignInActivity extends AppCompatActivity {
                     }
                 });
     }
+    /**
+     * Shows or hides the loading indicator while signing in.
+     * @param isLoading true to show loading, false to hide it
+     */
     private void loading(Boolean isLoading) {
         if (isLoading) {
             binding.buttonSignIn.setVisibility(View.INVISIBLE);

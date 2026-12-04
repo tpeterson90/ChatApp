@@ -19,11 +19,21 @@ import com.google.firebase.messaging.FirebaseMessaging;
 
 import java.util.HashMap;
 
+/**
+ *Main activity displays current user information.
+ * Handles navigation to user list, signing out, and
+ * updating user's Firebase token
+ */
 public class MainActivity extends AppCompatActivity {
 
     private ActivityMainBinding binding;
     private PreferenceManager preferenceManager;
 
+    /**
+     * Initializes main activity, loads user details,
+     * retrieves message token, and sets click listener
+     * @param savedInstanceState previously saved activity
+     */
     @Override
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
@@ -35,6 +45,9 @@ public class MainActivity extends AppCompatActivity {
         setListeners();
     }
 
+    /**
+     * Sets click listener for signing out and starting new chat
+     */
     private void setListeners(){
         binding.imageSignOut.setOnClickListener(v -> signOut());
 
@@ -42,6 +55,10 @@ public class MainActivity extends AppCompatActivity {
                 startActivity(new Intent(getApplicationContext(), userActivity.class)));
     }
 
+    /**
+     * Loads current user's name and image
+     * Decodes stored image and displays
+     */
     private void loadUserDetails(){
         binding.textName.setText(preferenceManager.getString(Constraints.KEY_FIRST_NAME));
         byte[] bytes = Base64.decode(preferenceManager.getString(Constraints.KEY_IMAGE), Base64.DEFAULT);
@@ -49,14 +66,25 @@ public class MainActivity extends AppCompatActivity {
         binding.imageProfile.setImageBitmap(bitmap);
     }
 
+    /**
+     * Displays toast message
+     */
     private void showToast(String message){
         Toast.makeText(getApplicationContext(),message,Toast.LENGTH_SHORT).show();
     }
 
+    /**
+     * Gets firebase token
+     */
     private void getToken(){
         FirebaseMessaging.getInstance().getToken().addOnSuccessListener(this::updateToken);
     }
 
+    /**
+     * Updates current user's token in firebase
+     * Displays message if updates
+     * @param token firebase token
+     */
     private void updateToken(String token){
         FirebaseFirestore database = FirebaseFirestore.getInstance();
         DocumentReference documentReference = database.collection(Constraints.KEY_COLLECTION_USERS)
@@ -66,6 +94,9 @@ public class MainActivity extends AppCompatActivity {
                 .addOnFailureListener(e -> showToast("Unable to update Token"));
     }
 
+    /**
+     * Signs out current user and navigates back to sign in
+     */
     private void signOut(){
         showToast("Signing out ...");
         FirebaseFirestore database = FirebaseFirestore.getInstance();

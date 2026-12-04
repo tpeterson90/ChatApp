@@ -27,7 +27,10 @@ import java.util.HashMap;
 import java.util.List;
 import java.util.Locale;
 
-
+/**
+ * Activity displays and manages conversation between current user and another user.
+ * Handles sending messages and listening for new messages through Firebase.
+ */
 public class ChatActivity extends AppCompatActivity {
 
     private ActivityChatBinding binding;
@@ -37,6 +40,11 @@ public class ChatActivity extends AppCompatActivity {
     private PreferenceManager preferenceManager;
     private FirebaseFirestore database;
 
+    /**
+     * Initializes chat activity, loads receiver details,
+     * sets up the interface, and begins listening for messages.
+     * @param savedInstanceState previously saved activity state
+     */
     @Override
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
@@ -47,8 +55,11 @@ public class ChatActivity extends AppCompatActivity {
         init();
         ListenMessage();
     }
-
-    private void init(){
+    /**
+     * Initializes the chat components, message list, adapter,
+     * preference manager, and Firebase database connection.
+     */
+    private void init() {
         preferenceManager = new PreferenceManager(getApplicationContext());
         chatMessages = new ArrayList<>();
         chatAdapter = new ChatAdapter(
@@ -60,7 +71,12 @@ public class ChatActivity extends AppCompatActivity {
         database = FirebaseFirestore.getInstance();
     }
 
-    private void sendMessages(){
+    /**
+     * Sends a message to selected receiver by storing
+     * sender, receiver, message content, and timestamp in Firestore.
+     * Clears message input field after sending.
+     */
+    private void sendMessages() {
         HashMap<Object, Object> message = new HashMap<>();
 
         message.put(Constraints.KEY_SENDER_ID, preferenceManager.getString(Constraints.KEY_USER_ID));
@@ -71,29 +87,34 @@ public class ChatActivity extends AppCompatActivity {
         database.collection(Constraints.KEY_COLLECTION_CHAT).add(message);
         binding.inputMessage.setText(null);
     }
-
-    private void ListenMessage(){
+    /**
+     * Listens for messages sent between the current user and the receiver.
+     */
+    private void ListenMessage() {
         database.collection(Constraints.KEY_COLLECTION_CHAT)
                 .whereEqualTo(Constraints.KEY_SENDER_ID,
                         preferenceManager.getString(Constraints.KEY_USER_ID))
-                .whereEqualTo(Constraints.KEY_RECEIVER_Id,receiverUser.id)
+                .whereEqualTo(Constraints.KEY_RECEIVER_Id, receiverUser.id)
                 .addSnapshotListener(eventListener);
 
         database.collection(Constraints.KEY_COLLECTION_CHAT)
                 .whereEqualTo(Constraints.KEY_SENDER_ID,
                         receiverUser.id)
                 .whereEqualTo(Constraints.KEY_RECEIVER_Id, preferenceManager.getString(Constraints.KEY_USER_ID))
-                        .addSnapshotListener(eventListener);
+                .addSnapshotListener(eventListener);
     }
-
-    private final EventListener<QuerySnapshot> eventListener = ((value, error) ->{
-        if(error != null){
+    /**
+     * Receives updates from Firestore and adds new received messages to chat list.
+     * Sorts messages by timestamp and updates RecyclerView to display latest conversation.
+     */
+    private final EventListener<QuerySnapshot> eventListener = ((value, error) -> {
+        if (error != null) {
             return;
         }
-        if (value != null){
+        if (value != null) {
             int count = chatMessages.size();
-            for (DocumentChange documentChange:value.getDocumentChanges()){
-                if(documentChange.getType() == DocumentChange.Type.ADDED){
+            for (DocumentChange documentChange : value.getDocumentChanges()) {
+                if (documentChange.getType() == DocumentChange.Type.ADDED) {
                     ChatMessage chatMessage = new ChatMessage();
                     chatMessage.senderId = documentChange.getDocument().getString(Constraints.KEY_SENDER_ID);
                     chatMessage.receiverId = documentChange.getDocument().getString(Constraints.KEY_RECEIVER_Id);
@@ -106,10 +127,10 @@ public class ChatActivity extends AppCompatActivity {
                 }
             }
 
-            Collections.sort(chatMessages,(obj1, obj2) -> obj1.dateObject.compareTo(obj2.dateObject));
-            if(count == 0){
+            Collections.sort(chatMessages, (obj1, obj2) -> obj1.dateObject.compareTo(obj2.dateObject));
+            if (count == 0) {
                 chatAdapter.notifyDataSetChanged();
-            }else{
+            } else {
                 chatAdapter.notifyItemChanged(chatMessages.size(), chatMessages.size());
                 binding.chatRecyclerView.smoothScrollToPosition(chatMessages.size());
 
@@ -118,23 +139,39 @@ public class ChatActivity extends AppCompatActivity {
         }
         binding.progressBar.setVisibility(View.GONE);
     });
-
-    private Bitmap getBitmapFromEncodedString(String encodedImage){
+    /**
+     * Decodes Base64 encoded image string into Bitmap.
+     * @param encodedImage Base64 encoded image data
+     * @return decoded Bitmap image
+     */
+    private Bitmap getBitmapFromEncodedString(String encodedImage) {
         byte[] bytes = android.util.Base64.decode(encodedImage, Base64.DEFAULT);
         return BitmapFactory.decodeByteArray(bytes, 0, bytes.length);
     }
 
-    private void loadReceiverDetails(){
+    /**
+     * Retrieves  receiver's information from intent
+     * and displays name in chat.
+     */
+    private void loadReceiverDetails() {
         receiverUser = (User) getIntent().getSerializableExtra(Constraints.KEY_USER);
         binding.textName.setText(receiverUser.name);
     }
+    /**
+     * Sets up click listeners for the back button and send message button.
+     */
     private void setListeners() {
         binding.imageBack.setOnClickListener(v -> onBackPressed());
 
         binding.layoutSend.setOnClickListener(v -> sendMessages());
     }
 
-    private String getReadableDateTime(Date date){
+    /**
+     * Creates readable date
+     * @param date date to be formatted
+     * @return formatted date and time
+     */
+    private String getReadableDateTime(Date date) {
         return new SimpleDateFormat("MMM dd, yyyy - hh:mm a", Locale.getDefault()).format(date);
     }
 }

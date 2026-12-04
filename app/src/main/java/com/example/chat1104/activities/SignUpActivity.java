@@ -25,14 +25,20 @@ import java.io.FileNotFoundException;
 import java.io.InputStream;
 import java.util.HashMap;
 
-
+/**
+ * Activity that allows users to create a new account.
+ * Handles profile image selection and saving user information to Firebase.
+ */
 public class SignUpActivity extends AppCompatActivity {
 
     private ActivitySignUpBinding binding;
     private PreferenceManager preferenceManager;
 
     private String encodedImage;
-
+    /**
+     * Sets up activity and initializes listeners.
+     * @param savedInstanceState saved activity state
+     */
     @Override
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
@@ -42,7 +48,10 @@ public class SignUpActivity extends AppCompatActivity {
         preferenceManager = new PreferenceManager(getApplicationContext());
         setListeners();
     }
-
+    /**
+     * Sets up buttons for signing in, creating an account,
+     * and selecting a profile image.
+     */
     private void setListeners() {
         binding.textSignIn.setOnClickListener(v -> onBackPressed());
 
@@ -59,9 +68,17 @@ public class SignUpActivity extends AppCompatActivity {
         });
     }
 
+    /**
+     * Displays short message to the user.
+     * @param message message to display
+     */
     private void showToast(String message) {
         Toast.makeText(getApplicationContext(), message, Toast.LENGTH_SHORT).show();
     }
+    /**
+     * Saves new user's information and profile image to Firebase.
+     * Opens MainActivity when account is created successfully.
+     */
     private void SignUp(){
         //Check loading
         loading(true);
@@ -96,7 +113,11 @@ public class SignUpActivity extends AppCompatActivity {
                 });
 
     }
-
+    /**
+     * Resizes and converts profile image into a Base64 string.
+     * @param bitmap image to encode
+     * @return encoded image string
+     */
     private String encodeImage(Bitmap bitmap){
         int previewWidth = 150;
         int previewHeight = bitmap.getHeight() * previewWidth / bitmap.getWidth();
@@ -107,7 +128,9 @@ public class SignUpActivity extends AppCompatActivity {
         byte[] bytes = byteArrayOutputStream.toByteArray();
         return Base64.encodeToString(bytes, Base64.DEFAULT);
     }
-
+    /**
+     * Opens the image and loads the selected profile image.
+     */
     private final ActivityResultLauncher<Intent> pickImage = registerForActivityResult(
             new ActivityResultContracts.StartActivityForResult(),
             result -> {
@@ -129,7 +152,11 @@ public class SignUpActivity extends AppCompatActivity {
             }
             );
 
-
+    /**
+     * Checks all required fields are filled out correctly
+     * and passwords match.
+     * @return true if all information is valid, false otherwise
+     */
     private Boolean isValidSignUpDetails(){
         if (encodedImage == null) {
             showToast("Select profile image");
@@ -159,7 +186,10 @@ public class SignUpActivity extends AppCompatActivity {
             return true;
         }
     }
-
+    /**
+     * Shows or hides loading indicator during sign up.
+     * @param isLoading true to show loading, false to hide it
+     */
     private void loading(Boolean isLoading){
         if (isLoading){
             binding.buttonSignUp.setVisibility(View.INVISIBLE);

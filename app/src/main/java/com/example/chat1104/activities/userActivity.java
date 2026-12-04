@@ -17,12 +17,17 @@ import com.google.firebase.firestore.QueryDocumentSnapshot;
 
 import java.util.ArrayList;
 import java.util.List;
-
+/**
+ * Activity that displays a list of users available to chat with.
+ */
 public class userActivity extends AppCompatActivity implements UserListener {
 
     private ActivityUserBinding binding;
     private PreferenceManager preferenceManager;
-
+    /**
+     * Sets up activity, initializes listeners, and loads the users.
+     * @param savedInstanceState saved activity state
+     */
     @Override
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
@@ -33,11 +38,16 @@ public class userActivity extends AppCompatActivity implements UserListener {
         getUsers();
 
     }
-
+    /**
+     * Back button listener.
+     */
     private void setListeners(){
         binding.imageBack.setOnClickListener(v -> onBackPressed());
     }
-
+    /**
+     * Gets users from Firebase and displays in the RecyclerView.
+     * Excludes the currently signed-in user.
+     */
     private void getUsers(){
         loading(true);
         FirebaseFirestore database = FirebaseFirestore.getInstance();
@@ -71,6 +81,10 @@ public class userActivity extends AppCompatActivity implements UserListener {
                     }
                 });
     }
+    /**
+     * Displays error message when no users available.
+     * @param message message to display
+     */
     private void showErrorMessage(String message){
         binding.textErrorMessage.setText(message);
         binding.textErrorMessage.setVisibility(View.VISIBLE);
@@ -83,7 +97,10 @@ public class userActivity extends AppCompatActivity implements UserListener {
             binding.progressBar.setVisibility(View.INVISIBLE);
         }
     }
-
+    /**
+     * Opens the chat activity when user is selected.
+     * @param user selected user
+     */
     @Override
     public void onUserClicked(User user) {
         Intent intent = new Intent(getApplicationContext(), ChatActivity.class);
