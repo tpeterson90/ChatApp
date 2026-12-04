@@ -65,6 +65,9 @@ public class UserAdapter extends RecyclerView.Adapter<UserAdapter.UserViewHolder
     }
 
     private Bitmap getUserImage(String encodedImage){
+        if (encodedImage == null || encodedImage.isEmpty()) {
+            return null;
+        }
         byte[] bytes = Base64.decode(encodedImage, Base64.DEFAULT);
         return BitmapFactory.decodeByteArray(bytes,0,bytes.length);
     }
